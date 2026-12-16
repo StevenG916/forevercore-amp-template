@@ -47,6 +47,8 @@ if (( ${#SOCK} > 100 )); then
   SOCK=/tmp/forever-amp-$(printf '%s' "$ROOT" | cksum | cut -d' ' -f1)/mysqld.sock
 fi
 export LD_LIBRARY_PATH=$SERVER/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+# Some of TrinityCore's connections fall back to the client library's default socket; make that ours.
+export MYSQL_UNIX_PORT=$SOCK
 
 log()  { printf '[forever-amp] %s\n' "$*"; }
 die()  { printf '[forever-amp] ERROR: %s\n' "$*" >&2; exit 1; }
