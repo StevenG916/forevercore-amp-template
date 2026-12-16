@@ -1,0 +1,33 @@
+[
+    {
+        "UpdateStageName": "Create Server Directory",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "CreateDirectory",
+        "UpdateSourceArgs": "{{$FullBaseDir}}"
+    },
+    {
+        "UpdateStageName": "Server Script Download",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "FetchURL",
+        "UpdateSourceData": "https://raw.githubusercontent.com/StevenG916/forevercore-amp-template/main/forever-amp.sh",
+        "UpdateSourceArgs": "forever-amp.sh",
+        "UpdateSourceTarget": "{{$FullBaseDir}}",
+        "OverwriteExistingFiles": true,
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Server Script Permissions",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "SetExecutableFlag",
+        "SkipOnFailure": false,
+        "UpdateSourceArgs": "{{$FullBaseDir}}forever-amp.sh"
+    },
+    {
+        "UpdateStageName": "Fetch, Compile and Set Up ForeverCore",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "Executable",
+        "UpdateSourceData": "/bin/bash",
+        "UpdateSourceArgs": "-c \"FOREVER_CORE_REPO=\\\"{{CoreRepo}}\\\" FOREVER_CORE_BRANCH=\\\"{{CoreBranch}}\\\" FOREVER_BUILD_JOBS=\\\"{{BuildJobs}}\\\" FOREVER_DB_BUFFER_MB=\\\"{{DbBufferMB}}\\\" /bin/bash \\\"{{$FullBaseDir}}forever-amp.sh\\\" update\"",
+        "SkipOnFailure": false
+    }
+]

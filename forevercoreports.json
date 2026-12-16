@@ -1,0 +1,5 @@
+[
+    {"Protocol": "TCP", "Port": 8085, "Ref": "WorldPort", "Name": "World Port", "Description": "Game client connections to the world server"},
+    {"Protocol": "TCP", "Port": 1119, "Ref": "BnetPort", "Name": "Battle.net Port", "Description": "Battle.net login (the client expects 1119)"},
+    {"Protocol": "TCP", "Port": 8081, "Ref": "RestPort", "Name": "Login REST Port", "Description": "HTTPS login page the client opens during login"}
+]
