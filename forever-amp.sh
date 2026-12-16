@@ -394,7 +394,7 @@ start_helpers() {
 }
 
 on_exit() {
-  local rc=$? p
+  local rc=$? p i
   trap '' INT TERM
   trap - EXIT
   for p in "$WORLD_PID" "$BNET_PID"; do
@@ -402,11 +402,19 @@ on_exit() {
     kill -TERM "$p" 2>/dev/null || true
     wait "$p" 2>/dev/null || true
   done
+  # helpers: a polite stop, then a forced one after 10 seconds
+  local -a helpers=()
   for p in $(jobs -p); do
     [[ $p == "$DB_PID" ]] && continue
     kill -TERM "$p" 2>/dev/null || true
-    wait "$p" 2>/dev/null || true
+    helpers+=("$p")
   done
+  for ((i = 0; i < 10; i++)); do
+    for p in "${helpers[@]}"; do kill -0 "$p" 2>/dev/null && break; p=""; done
+    [[ -z ${p:-} ]] && break
+    sleep 1
+  done
+  for p in "${helpers[@]}"; do kill -KILL "$p" 2>/dev/null || true; wait "$p" 2>/dev/null || true; done
   if (( DB_STARTED )); then db_stop || true; fi
   if [[ -n $DUMP_TMP && -d $DUMP_TMP ]]; then rm -rf "$DUMP_TMP"; fi
   exit "$rc"
